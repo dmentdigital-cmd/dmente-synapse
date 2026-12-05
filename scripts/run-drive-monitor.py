@@ -20,16 +20,21 @@ def main():
             parts = shlex.split(value)
             if parts:
                 env[key] = parts[0]
-    pid = subprocess.check_output(
-        ["systemctl", "--user", "show", "hermes-gateway", "-p", "MainPID", "--value"], text=True
+    active = subprocess.check_output(
+        ["systemctl", "--user", "show", "hermes-gateway", "-p", "ActiveState", "--value"], text=True
     ).strip()
-    if not pid.isdigit() or int(pid) < 1:
+    if active != "active":
         raise RuntimeError("HERMES_GATEWAY_NOT_ACTIVE")
     needed = {"DMENTE_CONTROL_HERMES_ADMIN_TOKEN", "DMENTE_CONTROL_PUBLICATION_SECRET"}
-    for entry in Path(f"/proc/{pid}/environ").read_bytes().split(b"\0"):
-        key, separator, value = entry.partition(b"=")
-        if separator and key.decode() in needed:
-            env[key.decode()] = value.decode()
+    configured = subprocess.check_output(
+        ["systemctl", "--user", "show", "hermes-gateway", "-p", "Environment", "--value"], text=True
+    )
+    for entry in shlex.split(configured):
+        key, separator, value = entry.partition("=")
+        if separator and key in needed:
+            env[key] = value
+    if not all(env.get(key) for key in needed):
+        raise RuntimeError("DMENTE_CONTROL_CONNECTION_REQUIRED")
     env["GOOGLE_APPLICATION_CREDENTIALS"] = config["drive_credentials_file"]
     worker = Path(__file__).with_name("monitor-drive-states.mjs")
     os.execve(config["node_binary"], [config["node_binary"], "--disable-warning=ExperimentalWarning", str(worker), *sys.argv[1:]], env)

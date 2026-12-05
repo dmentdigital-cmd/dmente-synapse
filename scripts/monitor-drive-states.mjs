@@ -48,7 +48,15 @@ export async function googleDrive(credentialsPath, folderId, request = jsonReque
       return files;
     },
     async metadata(id) {
-      return request(`${base}/${encodeURIComponent(id)}?fields=id,name,mimeType,modifiedTime,parents,trashed`, { headers: await auth() });
+      const metadata = await request(`${base}/${encodeURIComponent(id)}?fields=id,name,mimeType,modifiedTime,parents,trashed`, { headers: await auth() });
+      // Drive can omit parents for a shared file. Re-list the authorized folder
+      // rather than assuming membership from the previous poll.
+      if (!metadata.parents) {
+        const member = (await this.list()).find(file => file.id === id);
+        if (!member || member.modifiedTime !== metadata.modifiedTime) throw new Error('DRIVE_SOURCE_CHANGED');
+        metadata.parents = member.parents;
+      }
+      return metadata;
     },
     async content(id) {
       const response = await fetch(`${base}/${encodeURIComponent(id)}?alt=media`, { headers: await auth(), redirect: 'error', signal: AbortSignal.timeout(25000) });
