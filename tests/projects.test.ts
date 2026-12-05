@@ -427,3 +427,15 @@ test('daily check-in records progress and blocker, while the digest highlights m
   assert.ok(!afterCheckin.some((entry: any) => entry.projectId === 'daily-checkin-fixture' && entry.type === 'missing_project_action'))
   assert.equal((await api(`${route}/checkins`, 'POST', { progress: 'x', nextAction: 'y' }, { cookie: null })).status, 401)
 })
+
+test('Drive import can preserve a registered project with no verified operational status', async () => {
+  const created = await api('/api/projects', 'POST', { id: 'drive-preserve-fixture', name: 'Proyecto por revisar', domain: 'agency', status: 'por_clasificar' })
+  assert.equal(created.status, 201)
+  const args = { projectId: 'drive-preserve-fixture', preserveStatus: true, state: { title: 'Proyecto por revisar', generalStatus: 'Estado documental', sections: { pending: ['Revisar fuentes'] } } }
+  const result = (await mcp('synapse_import_project_state', args)).result.structuredContent
+  assert.equal(result.project.status, 'por_clasificar')
+  assert.equal(result.project.progress, null)
+  assert.equal(result.project.health, null)
+  assert.equal((await mcp('synapse_import_project_state', args)).result.structuredContent.changed, false)
+  assert.ok((await mcp('synapse_import_project_state', { ...args, preserveStatus: 'true' })).error)
+})

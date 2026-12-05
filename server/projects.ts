@@ -881,7 +881,8 @@ function sanitizeState(value: unknown): ParsedProjectState {
  * "por clasificar", and keeps the next action and the main blocker in step with the file.
  */
 export function importProjectState(input: Record<string, unknown>, actor: ProjectActor) {
-  onlyKnownKeys(input, ['projectId', 'name', 'domain', 'markdown', 'state', 'sourcePath'])
+  onlyKnownKeys(input, ['projectId', 'name', 'domain', 'markdown', 'state', 'sourcePath', 'preserveStatus'])
+  if (input.preserveStatus !== undefined && typeof input.preserveStatus !== 'boolean') throw new ProjectError('preserveStatus debe ser booleano.')
   let parsed: ParsedProjectState
   if (typeof input.markdown === 'string' && input.markdown.trim()) {
     if (input.markdown.length > 400_000) throw new ProjectError('El archivo de estado excede el tamaño permitido.', 413)
@@ -902,7 +903,7 @@ export function importProjectState(input: Record<string, unknown>, actor: Projec
   const project = requireProject(id, actor)
   const sourcePath = clean(input.sourcePath, 'sourcePath', 1000)
   const changes: Record<string, unknown> = {}
-  if (project.status === 'por_clasificar') changes.status = 'en_curso'
+  if (project.status === 'por_clasificar' && input.preserveStatus !== true) changes.status = 'en_curso'
   if (parsed.nextAction && parsed.nextAction !== project.nextAction) changes.nextAction = parsed.nextAction
   if (sourcePath && sourcePath !== project.sourcePath) changes.sourcePath = sourcePath
   if (parsed.sourceDriveFolder && parsed.sourceDriveFolder !== project.sourceDriveFolder) changes.sourceDriveFolder = parsed.sourceDriveFolder
