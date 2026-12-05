@@ -49,6 +49,13 @@ test('omits unverified status, dates, health and numeric progress', () => {
   assert.equal(internal.tasks[0].dueAt, undefined);
 });
 
+test('completed checklist items are not pending or the next client action', () => {
+  const content = source.replace('- Revisar la entrega.', '- [x] Entrega completada.\n- [ ] Revisar la entrega.');
+  const mapped = drive_state_to_synapse(file, content, registration);
+  assert.equal(mapped.client.next_action, 'Revisar la entrega.');
+  assert.deepEqual(mapped.internal.tasks, [{ title: 'Revisar la entrega.' }]);
+});
+
 test('the client receives only selected source sections and permitted fields', () => {
   const { client, event } = drive_state_to_synapse(file, source, registration);
   assert.equal(client.publication_status, 'client_draft');

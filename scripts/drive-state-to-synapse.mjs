@@ -60,8 +60,8 @@ export function drive_state_to_synapse(file, content, registration) {
   const health = content.match(/^\s*\*{0,2}semáforo\*{0,2}:\*{0,2}\s*(rojo|amarillo|verde)\s*$/im);
   if (health) result.health = health[1];
   const tasks = section(content, /^(?:próximos pasos.*|pendientes priorizados.*|pendientes|en progreso)$/i);
-  result.tasks = tasks.split('\n').filter(line => /^(?:\d+[.)]|[-*])\s+/.test(line)).flatMap(line => {
-    const title = cleanLine(line.replace(/^(?:\d+[.)]|[-*])\s+/, ''));
+  result.tasks = tasks.split('\n').filter(line => /^(?:\d+[.)]|[-*])\s+/.test(line) && !/^(?:\d+[.)]|[-*])\s+\[[xX]\]/.test(line)).flatMap(line => {
+    const title = cleanLine(line.replace(/^(?:\d+[.)]|[-*])\s+(?:\[ \]\s*)?/, ''));
     try { return [{ title: safeText(title).slice(0, 300) }]; } catch { return []; }
   }).slice(0, 30);
   const block = content.match(/```synapse-state\s*\n([\s\S]*?)\n```/);
@@ -99,7 +99,7 @@ export function drive_state_to_synapse(file, content, registration) {
   });
   const clientBody = approvedLines(visible.join('\n'), 6000);
   const actionSection = registration.client_next_action_section;
-  const clientAction = actionSection ? approvedLines(section(content, new RegExp(`^${actionSection.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'))).split('\n').find(line => /^(?:\d+[.)]|[-+])\s+/.test(line))?.replace(/^(?:\d+[.)]|[-+])\s+/, '').slice(0, 500) : undefined;
+  const clientAction = actionSection ? approvedLines(section(content, new RegExp(`^${actionSection.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'))).split('\n').find(line => /^(?:\d+[.)]|[-+])\s+/.test(line) && !/^(?:\d+[.)]|[-+])\s+\[[xX]\]/.test(line))?.replace(/^(?:\d+[.)]|[-+])\s+(?:\[ \]\s*)?/, '').slice(0, 500) : undefined;
   if (clientBody && !clientAction) throw new Error('CLIENT_NEXT_ACTION_SOURCE_REQUIRED');
   const client = clientBody ? {
     organization_slug: registration.organization_slug, project_slug: registration.project_slug,
