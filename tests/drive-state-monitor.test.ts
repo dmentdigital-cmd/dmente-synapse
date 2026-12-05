@@ -130,6 +130,16 @@ test('readback failure is not checkpointed and does not reach Control', async ()
   assert.deepEqual(f.connections.checkpoint, {});
 });
 
+test('a summary cut at a whitespace boundary matches server normalization', async () => {
+  const f = fixture(source.replace('Avance documental revisado.', 'a'.repeat(599) + ' ' + 'b'));
+  const original = f.connections.mcp;
+  f.connections.mcp = async (name: string, args: any) => {
+    if (name === 'synapse_import_project_state') args.state.generalStatus = args.state.generalStatus.trim();
+    return original(name, args);
+  };
+  assert.equal((await syncVerifiedState(file, registration, f.connections)).complete, true);
+});
+
 test('Control catalog mismatch prevents a draft', async () => {
   const f = fixture();
   f.connections.control.catalog = async () => ({ projects: [] });

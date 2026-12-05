@@ -62,7 +62,7 @@ export function drive_state_to_synapse(file, content, registration) {
   const tasks = section(content, /^(?:próximos pasos.*|pendientes priorizados.*|pendientes|en progreso)$/i);
   result.tasks = tasks.split('\n').filter(line => /^(?:\d+[.)]|[-*])\s+/.test(line) && !/^(?:\d+[.)]|[-*])\s+\[[xX]\]/.test(line)).flatMap(line => {
     const title = cleanLine(line.replace(/^(?:\d+[.)]|[-*])\s+(?:\[ \]\s*)?/, ''));
-    try { return [{ title: safeText(title).slice(0, 300) }]; } catch { return []; }
+    try { return [{ title: safeText(title).slice(0, 300).trim() }]; } catch { return []; }
   }).slice(0, 30);
   const block = content.match(/```synapse-state\s*\n([\s\S]*?)\n```/);
   if (block) {
@@ -130,7 +130,7 @@ export async function syncVerifiedState(file, registration, connections) {
   const detail = await connections.mcp('synapse_get_project', { projectId: project.id });
   const state = {
     title: mapped.internal.project_name, updatedLabel: file.modifiedTime,
-    generalStatus: mapped.internal.summary.slice(0, 600),
+    generalStatus: mapped.internal.summary.slice(0, 600).trim(),
     progress: mapped.internal.progress_percent ?? null,
     sections: { completed: [], inProgress: [], pending: mapped.internal.tasks.map(task => task.title), nextSteps: [] },
     sourceDriveFile: `https://drive.google.com/file/d/${file.id}/view`,
