@@ -63,6 +63,11 @@ test('the client receives only selected source sections and permitted fields', (
   assert.equal(JSON.stringify(client).includes('reservada'), false);
   assert.equal('summary' in client, false);
   assert.equal('body' in event, false);
+  assert.equal(event.action, 'read_validate_sync');
+  const handoff = drive_state_to_synapse(file, source, { ...registration, handoff_action: 'read_validate_publish_single_project' });
+  assert.equal(handoff.event.action, 'read_validate_publish_single_project');
+  assert.equal(handoff.client.publication_status, 'client_draft');
+  assert.throws(() => drive_state_to_synapse(file, source, { ...registration, handoff_action: 'unregistered-action' }), /INVALID_HANDOFF_ACTION/);
   for (const collection of ['tasks', 'milestones', 'metrics', 'deliverables']) assert.deepEqual(client[collection], []);
 });
 

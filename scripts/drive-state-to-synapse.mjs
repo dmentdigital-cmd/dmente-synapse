@@ -107,10 +107,12 @@ export function drive_state_to_synapse(file, content, registration) {
     body: clientBody, publication_status: 'client_draft', next_action: clientAction, tasks: [], milestones: [], metrics: [], deliverables: [],
   } : null;
   if (client && (!slug.test(client.organization_slug) || !slug.test(client.project_slug))) throw new Error('CLIENT_CATALOG_MAPPING_REQUIRED');
+  const handoffAction = registration.handoff_action ?? 'read_validate_sync';
+  if (!['read_validate_sync', 'read_validate_publish_single_project'].includes(handoffAction)) throw new Error('INVALID_HANDOFF_ACTION');
   const event = {
     event: 'project_state_uploaded', drive_file_id: file.id, drive_file_name: safeText(file.name),
     project_name: registration.project_name, source_date: file.modifiedTime, content_hash: hash,
-    requested_by: 'Diego', action: 'read_validate_sync',
+    requested_by: 'Diego', action: handoffAction,
   };
   return { internal: result, client, event, key: `drive-state-${sha(sourceReference)}` };
 }
