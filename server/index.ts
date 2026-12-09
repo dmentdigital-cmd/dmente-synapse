@@ -18,6 +18,7 @@ import { handleAccountHealthRoutes } from './account-health-routes.js'
 import { startDailyProjectReportScheduler } from './daily-project-report.js'
 import { inferQuadrant } from './eisenhower.js'
 import { handleSecondBrainRoutes } from './second-brain-routes.js'
+import { handleLearningCourseRoutes } from './learning-course-routes.js'
 import { serveStatic } from './static-files.js'
 import { handleVerticeBridge } from './vertice-bridge.js'
 import { handleOAuth } from './oauth.js'
@@ -115,6 +116,7 @@ const server = createServer(async (req, res) => {
     if (url.pathname.startsWith('/api/') && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method ?? '') && !sameOriginMutation(req)) return send(res, 403, { error: 'Origen de solicitud no permitido.' })
     if (url.pathname === '/mcp') return handleMcp(req, res)
     if (await handleSecondBrainRoutes(req, res, url, { send, requireSession })) return
+    if (await handleLearningCourseRoutes(req, res, url, { send, requireSession, inDomain })) return
     if (/^\/api\/(projects|clients|project-digest|project-daily-report)(\/|$)/.test(url.pathname) && await handleProjectRoutes(req, res, url, { send, requireSession, inDomain })) return
     if (/^\/api\/account-health(\/|$)/.test(url.pathname) && await handleAccountHealthRoutes(req, res, url, { send, requireSession, inDomain })) return
     if (req.method === 'GET' && url.pathname === '/api/leads') {

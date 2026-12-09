@@ -1,0 +1,20 @@
+.learning-course-list{display:grid;gap:14px;list-style:none;margin:0;padding:0}
+.learning-course-card{background:var(--panel-soft,rgba(255,255,255,.025));border:1px solid var(--line,rgba(255,255,255,.1));border-radius:14px;padding:16px}
+.learning-course-card.is-locked{opacity:.68}
+.learning-course-heading{align-items:center;display:flex;gap:12px;margin-bottom:14px}
+.learning-course-heading>div{display:grid;gap:6px;flex:1}
+.learning-course-heading h4{font-size:1rem;margin:0}
+.learning-course-order{align-items:center;background:rgba(43,235,210,.12);border:1px solid rgba(43,235,210,.35);border-radius:999px;color:#2bebd2;display:flex;font-weight:700;height:32px;justify-content:center;width:32px}
+.learning-course-status{border-radius:999px;font-size:.76rem;padding:4px 9px;width:max-content}
+.learning-course-status.pending{background:rgba(255,255,255,.08);color:#d2d7df}
+.learning-course-status.in_progress{background:rgba(8,156,160,.18);color:#7ce3df}
+.learning-course-status.completed{background:rgba(43,235,210,.16);color:#72f1d9}
+.learning-course-form{align-items:end;display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.learning-course-form input[type=range]{accent-color:#2bebd2;padding:0}
+.learning-course-form .agenda-field{min-width:0}
+.learning-course-wide{grid-column:1/-1}
+.learning-course-check{align-items:center;display:flex;gap:9px;min-height:42px}
+.learning-course-check input{accent-color:#2bebd2;height:17px;width:17px}
+.learning-course-save{grid-column:1/-1;justify-self:start}
+.learning-course-rule{border-left:3px solid #2bebd2;margin:18px 0 0;padding:8px 12px;color:var(--muted,#aab4c3)}
+@media(max-width:560px){.learning-course-form{grid-template-columns:1fr}.learning-course-wide,.learning-course-save{grid-column:1}}
