@@ -112,7 +112,7 @@ test('creating and editing a project validates identity, domain, dates and origi
   assert.equal((await api(route, 'PATCH', { status: 'en_curso', code: null })).data.project.code, null)
   assert.equal((await api('/api/projects/does-not-exist')).status, 404)
   assert.equal((await api('/api/projects?status=nope')).status, 400)
-  assert.deepEqual((await api('/api/projects?status=en_curso')).data.projects.map((project: any) => project.id), ['implementacion-crm-nandu'])
+  assert.deepEqual((await api('/api/projects?status=en_curso')).data.projects.map((project: any) => project.id), ['curso-certificaciones-ia', 'implementacion-crm-nandu'])
   const db = await database()
   assert.equal(db.prepare("SELECT comment FROM agenda_status_history WHERE item_id = 'project:implementacion-crm-nandu' AND to_status = 'pausado'").get()?.comment, 'Cliente pidió esperar')
   const audit = db.prepare("SELECT actor_type, actor_id, summary FROM audit_events WHERE action = 'project_created'").get() as any
