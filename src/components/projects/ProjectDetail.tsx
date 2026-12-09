@@ -4,9 +4,10 @@ import { agents } from '../../agents'
 import type { AgentId } from '../../types'
 import { ConfirmAction, MilestoneForm, ProjectForm } from './ProjectForms'
 import { FinanceTab, GoalsTab } from './TrackingTabs'
+import { LearningCoursesTab } from './LearningCoursesTab'
 import { call, canWrite, dateTimeLabel, dayLabel, domainLabels, healthLabels, milestoneStatusLabels, plural, projectStatusLabels, taskStatusLabels, updateKindLabels, type Client, type Milestone, type MilestoneStatus, type ProjectDetailData, type ProjectStatus, type ProjectUpdate, type Role, type UpdateKind } from './model'
 
-type Tab = 'state' | 'schedule' | 'tasks' | 'updates' | 'goals' | 'finance' | 'info'
+type Tab = 'state' | 'schedule' | 'tasks' | 'updates' | 'goals' | 'finance' | 'info' | 'courses'
 type Dialog =
   | { type: 'project' }
   | { type: 'milestone'; milestone?: Milestone }
@@ -35,7 +36,7 @@ export function ProgressBar({ progress, done, total }: { progress: number | null
 export function ProjectDetail({ detail, role, clients, onChanged, onDeleted }: Props) {
   const { project, milestones, tasks, updates, metrics, finance, state } = detail
   // A project followed through its status file opens on what the file says; one with a schedule opens on it.
-  const [tab, setTab] = useState<Tab>(state && !milestones.length ? 'state' : 'schedule')
+  const [tab, setTab] = useState<Tab>(project.id === 'curso-certificaciones-ia' ? 'courses' : state && !milestones.length ? 'state' : 'schedule')
   const [dialog, setDialog] = useState<Dialog | null>(null)
   const [draft, setDraft] = useState<{ kind: UpdateKind; text: string }>({ kind: 'avance', text: '' })
   const [checkin, setCheckin] = useState({ progress: '', blocker: '', nextAction: project.nextAction ?? '' })
@@ -78,6 +79,7 @@ export function ProjectDetail({ detail, role, clients, onChanged, onDeleted }: P
     { id: 'tasks', label: `Tareas${openTasks.length ? ` · ${openTasks.length}` : ''}`, icon: <ListChecks size={14} /> },
     { id: 'updates', label: `Novedades${openBlockers.length ? ` · ${plural(openBlockers.length, 'bloqueo', 'bloqueos')}` : ''}`, icon: <MessageSquareText size={14} /> },
     { id: 'goals', label: `Seguimiento${metrics.length ? ` · ${metrics.length}` : ''}`, icon: <ChartNoAxesColumn size={14} /> },
+    ...(project.id === 'curso-certificaciones-ia' ? [{ id: 'courses' as Tab, label: 'Cursos', icon: <ListChecks size={14} /> }] : []),
     ...(finance ? [{ id: 'finance' as Tab, label: 'Cobros', icon: <CircleDollarSign size={14} /> }] : []),
     { id: 'info', label: 'Ficha', icon: <ExternalLink size={14} /> },
   ]
@@ -164,6 +166,7 @@ export function ProjectDetail({ detail, role, clients, onChanged, onDeleted }: P
     </section>}
 
     {tab === 'goals' && <GoalsTab projectId={project.id} metrics={metrics} writer={writer} admin={admin} onChanged={onChanged} />}
+    {tab === 'courses' && project.id === 'curso-certificaciones-ia' && <LearningCoursesTab role={role} />}
     {tab === 'finance' && finance && <FinanceTab projectId={project.id} finance={finance} writer={writer} onChanged={onChanged} />}
 
     {tab === 'info' && <section className="project-tab" aria-label="Ficha">
