@@ -578,6 +578,7 @@ const server = createServer(async (req, res) => {
       return send(res, 200, { request })
     }
     if (req.method === 'GET' && !url.pathname.startsWith('/api/')) {
+      if (url.pathname === '/lucia.html') res.setHeader('Permissions-Policy', 'camera=(), microphone=(self), geolocation=()')
       await serveStatic(distDir, url.pathname, res)
       return
     }

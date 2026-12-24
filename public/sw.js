@@ -28,6 +28,8 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(fetch(request, { cache: 'no-store' }))
     return
   }
+  // Lucia is its own page: never store it as Synapse's offline shell.
+  if (request.mode === 'navigate' && url.pathname === '/lucia.html') return
   if (request.mode === 'navigate') {
     event.respondWith(fetch(request, { cache: 'no-store' }).then(async (response) => {
       if (response.ok && response.headers.get('Content-Type')?.includes('text/html')) {

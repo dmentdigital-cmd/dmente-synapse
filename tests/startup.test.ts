@@ -138,3 +138,10 @@ test('recovery starts independently of React, reloads at most once, and leaves m
   assert.equal(reloads, 2, 'manual update recovers mounted old clients even with broken storage and a stuck worker update')
   assert.equal(new URL(destinations[1]).searchParams.get('previous'), '1')
 })
+
+test('Lucia navigations bypass the worker so they never replace the offline shell', async () => {
+  const worker = await workerHarness()
+  worker.setNetwork(new Response('<main>lucia</main>', { headers: { 'Content-Type': 'text/html' } }))
+  assert.equal(await worker.request('/lucia.html', 'navigate'), undefined)
+  assert.equal(worker.entries.has('/'), false)
+})

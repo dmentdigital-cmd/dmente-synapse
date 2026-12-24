@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Lucia</title>
+<meta name="theme-color" content="#061421">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lucia">
+<link rel="manifest" href="/lucia/lucia.webmanifest">
+<link rel="icon" type="image/png" href="/lucia/icono-192.png">
+<link rel="apple-touch-icon" href="/lucia/icono-180.png">
+<link rel="stylesheet" href="/lucia/estilo.css?v=1">
+</head>
+<body data-estado="inicio">
+<canvas id="circuito" aria-hidden="true"></canvas>
+<canvas id="avatar" aria-hidden="true"></canvas>
+
+<header>
+  <a class="marca" href="https://www.dmentedigital.co" target="_blank" rel="noreferrer">
+    <span class="logo"></span>
+    <span><b>Lucia</b><i>Dmente Digital</i></span>
+  </a>
+  <button id="sonido" class="redondo" aria-pressed="true" aria-label="Voz de Lucia">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="ondas" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="raya" d="m16 9.5 5 5m0-5-5 5"/></svg>
+  </button>
+</header>
+
+<main id="hoja">
+  <p id="estado" role="status"></p>
+  <h1 id="texto" aria-live="polite"></h1>
+  <p id="detalle"></p>
+  <div id="listas"></div>
+  <footer>
+    <a id="abrir" href="/">Abrir Synapse</a>
+    <a href="https://www.dmentedigital.co" target="_blank" rel="noreferrer">www.dmentedigital.co</a>
+    <i>No es azar, es propósito</i>
+  </footer>
+</main>
+
+<div id="barra">
+  <nav id="atajos" aria-label="Preguntas rápidas">
+    <button data-pregunta="¿Cómo va mi día?">Mi día</button>
+    <button data-pregunta="¿Qué tengo mañana?">Mañana</button>
+    <button data-pregunta="¿Qué está vencido?">Vencido</button>
+    <button data-pregunta="¿Qué está bloqueado?">Bloqueado</button>
+    <button data-pregunta="¿Qué tengo por aprobar?">Por aprobar</button>
+    <button data-pregunta="¿Cómo van los proyectos?">Proyectos</button>
+  </nav>
+  <form id="pregunta">
+    <input id="campo" type="text" placeholder="Pregúntale a Lucia" aria-label="Pregúntale a Lucia" autocomplete="off" enterkeyhint="send">
+    <button id="hablar" type="button" aria-label="Hablar con Lucia">
+      <svg class="micro" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
+      <svg class="enviar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+      <svg class="parar" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>
+    </button>
+  </form>
+</div>
+
+<form id="entrar" hidden>
+  <h2>Entra con tu cuenta de Synapse</h2>
+  <button id="huella" type="button" hidden>Entrar con huella o rostro</button>
+  <label>Usuario<input id="usuario" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+  <label>Contraseña<input id="contrasena" name="password" type="password" autocomplete="current-password" required></label>
+  <label id="cajaCodigo">Código de verificación<input id="codigo" name="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="8"></label>
+  <p id="avisoEntrar" role="alert"></p>
+  <button type="submit" class="lleno">Entrar</button>
+</form>
+<script src="/lucia/avatar.js?v=1"></script>
+<script src="/lucia/datos.js?v=1"></script>
+<script src="/lucia/app.js?v=1"></script>
+</body>
+</html>
